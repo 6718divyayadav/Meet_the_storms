@@ -1,6 +1,10 @@
-# Chasing Solar Storms: CME Tracking & Forecasting (Module 2, Days 3-4)
+# Chasing Solar Storms: CME Tracking & Forecasting (Module 2, Meet the Storms)
 
-Pipeline that fetches CME records from NASA DONKI and builds a clean pandas table.
+Perihelion Winter Projects, Solar Physics. This repo fetches CME records from NASA DONKI, builds a clean pandas table, a searchable catalogue, and a data quality audit.
+
+- **Days 3-4:** data pipeline (`donki_pipeline.py`, `day3_4_pipeline.ipynb`)
+- **Days 5-6:** searchable CME catalogue (`catalogue_app.py`, Streamlit)
+- **Days 7-9:** data quality audit (`data_quality_audit.ipynb`)
 
 ## Adopted storm
 
@@ -9,13 +13,18 @@ Pipeline that fetches CME records from NASA DONKI and builds a clean pandas tabl
 
 ## Files
 
-| File                    | Purpose                                                                    |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `donki_pipeline.py`     | Reusable code: `fetch_cme_table(start_date, end_date)` returns a DataFrame |
-| `day3_4_pipeline.ipynb` | Step-by-step notebook (Core, Enhanced, Advanced)                           |
-| `requirements.txt`      | Python dependencies                                                        |
-| `.env.example`          | Template for your NASA API key (copy to `.env`)                            |
-| `data/cme_2024-05.csv`  | Clean table for May 2024, written by the notebook                          |
+| File                          | Purpose                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `donki_pipeline.py`           | Reusable code: `fetch_cme_table(start_date, end_date)` returns a DataFrame |
+| `day3_4_pipeline.ipynb`       | Step-by-step pipeline notebook (Core, Enhanced, Advanced)                  |
+| `catalogue_app.py`            | Streamlit catalogue: search, filters, event detail, adopted storm          |
+| `catalogue_lib.py`            | Filters, halo rule and completeness score shared by the app and the audit  |
+| `data_quality_audit.ipynb`    | Missing data, distributions, halo count and write-up for one full year     |
+| `figures/`                    | Plots saved by the audit notebook                                          |
+| `requirements.txt`            | Python dependencies                                                        |
+| `.env.example`                | Template for your NASA API key (copy to `.env`)                            |
+| `data/cme_2024-05.csv`        | Clean table for May 2024, written by the pipeline notebook                 |
+| `data/audit_<year>.csv`       | Full-year tables written by the audit notebook                             |
 
 ## Output table
 
@@ -42,6 +51,28 @@ DONKI has no acceleration field, so acceleration for the Days 7-9 audit has to c
 2. Get a free key at [https://api.nasa.gov](https://api.nasa.gov)
 3. Copy `.env.example` to `.env` and paste your key (`.env` is in `.gitignore`; never commit it), or set `NASA_API_KEY` in your environment.
 4. `jupyter notebook day3_4_pipeline.ipynb`, then Run All. This writes `data/cme_2024-05.csv`; commit that file (only `data/raw/` and the SQLite file should be ignored).
+
+## Catalogue (Days 5-6)
+
+```
+streamlit run catalogue_app.py
+```
+
+It reads `data/cme.db` if present, otherwise the CSV files in `data/`. Features:
+
+- search by date range or event ID (text match)
+- filters for speed, angular width and halo status, with a tick box that decides whether events with a missing speed or width are kept when a slider is narrowed
+- event detail view with a completeness score and an explicit list of missing fields
+- "Jump to adopted storm" button that shows the adopted storm's full record plus plain-language sanity checks on its values
+- optional refresh box that fetches a date range from DONKI and upserts it into `data/cme.db`
+
+**Halo rule** (definitions vary): width = 2 x half-angle; halo if width >= 350 degrees; partial halo if 120 < width < 350 degrees; unknown if the half-angle is missing.
+
+## Data quality audit (Days 7-9)
+
+Open `data_quality_audit.ipynb` and Run All. It fetches every DONKI CME for `YEAR` (default 2024, near solar maximum) and optionally compares with `COMPARE_YEAR` (default 2019, near solar minimum). Parts: Data, Method, Results (missing-data table and bar chart, speed and width histograms with several bin sizes, halo count), Findings, Limitations. Plots are saved in `figures/`.
+
+DONKI carries no acceleration field, so acceleration is reported as 100% missing by construction; the DONKI vs CDAW comparison (Enhanced) is not included.
 
 ## Method and decisions
 

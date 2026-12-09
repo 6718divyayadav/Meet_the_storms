@@ -1,5 +1,6 @@
-pandas
-requests
-numpy
-matplotlib
-jupyter
+pandas>=2.0
+numpy>=1.24
+requests>=2.31
+matplotlib>=3.7
+streamlit>=1.30
+jupyter>=1.0
